@@ -1,0 +1,57 @@
+# =============================================================================
+# Docker Compose — Telegram Video Bot
+# =============================================================================
+# Deploy via: docker compose up -d --build
+# Portainer:  Stack → Add Stack → paste this file
+# =============================================================================
+
+services:
+  telegram-video-bot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: telegram-video-bot
+    restart: unless-stopped
+
+    # --- Environment ---
+    env_file:
+      - .env
+
+    # --- Volumes (persistent across restarts) ---
+    volumes:
+      # SQLite database
+      - /DATA/AppData/telegram-video-bot/data:/data
+      # Video storage
+      - /DATA/AppData/telegram-video-bot/storage:/storage/videos
+
+    # --- Logging (stdout → Portainer console) ---
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+    # --- Security hardening ---
+    security_opt:
+      - no-new-privileges:true
+    read_only: false
+
+    # --- Resource limits (suitable for ARM64 SBC) ---
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 128M
+
+    # --- Healthcheck (mirrors Dockerfile; can override here) ---
+    healthcheck:
+      test: ["CMD", "python", "/app/healthcheck.py"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+
+    # --- Graceful shutdown ---
+    stop_grace_period: 30s
+    stop_signal: SIGTERM

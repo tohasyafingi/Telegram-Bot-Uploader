@@ -1,0 +1,13 @@
+.git
+.gitignore
+.env
+*.pyc
+__pycache__
+*.db
+*.sqlite
+.vscode
+.idea
+data/
+storage/
+README.md
+LICENSE
